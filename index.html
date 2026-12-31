@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ht">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bon fèt Ezrah</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#2a0c24;--glow:#5a1843;--fg:#fdeef2;--rose:#ff7f9f;--gold:#f4c56a;
+--script:"Great Vibes",cursive;--serif:"Cormorant Garamond",Georgia,serif}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 20%,var(--glow),var(--bg) 70%) fixed var(--bg);color:var(--fg);font-family:var(--serif)}
+[hidden]{display:none!important}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;max-width:34rem;margin:0 auto;padding:3rem 20px;text-align:center}
+h1{font:400 clamp(3.4rem,17vw,5.5rem)/1.15 var(--script);color:var(--gold);margin:0 0 1.5rem}
+button{font:italic 500 1.35rem var(--serif);background:var(--rose);color:var(--bg);border:0;border-radius:99px;padding:.8rem 2rem;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+p{font-size:1.5rem;line-height:1.55;margin:0 0 1.2rem}
+.w{display:inline-block;opacity:0;transform:translateY(.5em);transition:opacity .8s,transform .8s}
+.w.on{opacity:1;transform:none}
+.sig{font:400 2.3rem var(--script);color:var(--rose);margin-top:2rem}
+#again{margin-top:1rem}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main>
+<h1>Ezrah</h1>
+<button id="open">💌 Peze la a</button>
+<div id="letter" hidden>
+<p>Jodi a se jou pa w, e mwen pa t vle kite l pase san m pa fè yon ti pase.</p>
+<p>Apre 3 zan distans, gen yon bagay mwen ta renmen w konnen: mwen toujou renmen w.</p>
+<p>Mwen pa mande w anyen. Mwen sèlman swete w sante, lajwa, lapè, ak tout bèl bagay kè w ap chèche.</p>
+<p>Bon fèt, Ezrah. 🎂🌹</p>
+<p class="sig">Dave J.C ( Gh👻stX )</p>
+<button id="again">Li l ankò</button>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const words=[];
+document.querySelectorAll('#letter p').forEach(p=>{
+  const parts=p.classList.contains('sig')?[p.textContent]:p.textContent.split(' ');
+  p.textContent='';
+  parts.forEach(t=>{const s=document.createElement('span');s.className='w';s.textContent=t;p.append(s,' ');words.push(s)});
+});
+let timers=[],ac,loop;
+function reveal(){
+  timers.forEach(clearTimeout);words.forEach(w=>w.classList.remove('on'));
+  timers=words.map((w,i)=>setTimeout(()=>{w.classList.add('on');w.scrollIntoView({block:'nearest',behavior:'smooth'})},400+i*380));
+}
+/* ti mizik dous */
+function note(f,t,d,v){
+  const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);
+}
+function play(){
+  const t=ac.currentTime+.05,b=.55;
+  [[523,659,784,659],[440,523,659,523],[349,440,523,698],[392,494,587,784]].forEach((bar,i)=>{
+    note(bar[0]/4,t+i*4*b,4*b,.07);
+    bar.forEach((f,j)=>note(f,t+(i*4+j)*b,1.6,.08));
+  });
+}
+$('open').onclick=()=>{
+  $('open').hidden=true;$('letter').hidden=false;reveal();
+  try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume();play();loop=setInterval(play,8800)}catch(e){}
+};
+$('again').onclick=()=>{scrollTo({top:0,behavior:'smooth'});reveal()};
+const c=$('sky'),x=c.getContext('2d'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const bits=Array.from({length:45},(_,i)=>({x:Math.random(),y:Math.random(),r:2+Math.random()*5,s:.0004+Math.random()*.0009,c:i%3?'#ff7f9f':'#f4c56a'}));
+function draw(){
+  c.width=innerWidth;c.height=innerHeight;x.globalAlpha=.55;
+  bits.forEach(p=>{p.y=(p.y+p.s)%1;x.fillStyle=p.c;x.beginPath();x.ellipse(p.x*c.width+Math.sin(p.y*12)*14,p.y*c.height,p.r,p.r*.6,p.y*9,0,7);x.fill()});
+  if(!calm)requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
